@@ -473,4 +473,9 @@ header nav a:hover, header nav a:focus-visible {
     justify-content: center;
     text-align: center;
   }
+  .certificate-card > h3,
+  .certificate-card > p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }

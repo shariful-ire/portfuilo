@@ -733,3 +733,11 @@ README documents the new settings, Messages and Ideas workflows and repeatable v
 - Centered All projects/certificates/posts listing actions and legacy View all equivalents below 640px using a dedicated class. Desktop alignment and individual card links unchanged. All products already sits in a centered flex wrapper.
 - Production build including TypeScript and lint passed. This small CSS change was not separately browser-tested. No configuration/data changes or deployment.
 - Next: owner mobile review and deployment after the previously documented credential rotation.
+
+## Certificate and project responsive fixes (2026-10-25)
+
+- Certificate cards now constrain minimum width and wrap long titles, issuers, descriptions, IDs and actions on narrow screens. Existing image, preview, verification and PDF behavior is unchanged.
+- Project cards wrap long text and technology tags. Projects listing filters stack cleanly on mobile, with a single-column min-width-safe card grid and wrapping pagination.
+- Responsive-only presentation edits; no data or functionality changes.
+- Checks: lint, typecheck and production build passed. No extra tests or content operations.
+- Next: owner checks the updated mobile pages.
