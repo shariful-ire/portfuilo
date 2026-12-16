@@ -16,6 +16,7 @@ import Image from "next/image";
 import { getPublicSettings } from "@/lib/settings/public";
 import { ContactLinks } from "@/components/layout/contact-links";
 import { AdminToolbar } from "@/components/auth/admin-toolbar";
+import { ResumeActions } from "@/components/hero/resume-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +58,7 @@ export default async function Home() {
           {github && <a href={github.href} className={buttonStyles("secondary")}>
             GitHub <span aria-hidden="true">↗</span>
           </a>}
-          {cv && <a href={cv.url} target="_blank" rel="noopener noreferrer" className={buttonStyles("secondary")}>View CV (PDF)</a>}
+          <ResumeActions url={cv?.url ?? null} />
         </div>
         </div>
         <div className="hero-studio relative min-w-0 rounded-[2rem] border border-white/10 bg-surface/70 p-5 sm:p-7">
