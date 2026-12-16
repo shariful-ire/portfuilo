@@ -7,7 +7,7 @@ import { confirmedUpload, mergeUploadedMedia } from "@/lib/media/upload-result";
 import { uploadInputSchema } from "@/lib/media/policy";
 import type { MediaItem } from "@/lib/media/list";
 
-export function MediaManager({ items, onChange, configured, disabled, onBusy, kind, title = "Media uploads", onUploaded }: { items: MediaItem[]; onChange: (items: MediaItem[]) => void; configured: boolean; disabled: boolean; onBusy: (busy: boolean) => void; kind?: MediaItem["kind"]; title?: string; onUploaded?: (item: MediaItem) => void }) {
+export function MediaManager({ items, onChange, configured, disabled, onBusy, kind, title = "Media uploads", onUploaded, showLibrary = true, uploadEnabled = true }: { items: MediaItem[]; onChange: (items: MediaItem[]) => void; configured: boolean; disabled: boolean; onBusy: (busy: boolean) => void; kind?: MediaItem["kind"]; title?: string; onUploaded?: (item: MediaItem) => void; showLibrary?: boolean; uploadEnabled?: boolean }) {
   const id = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const active = useRef(false);
@@ -77,6 +77,7 @@ export function MediaManager({ items, onChange, configured, disabled, onBusy, ki
   }
   return <section aria-labelledby={`${id}-title`} className="space-y-5 rounded-2xl border border-border p-6">
     <h3 id={`${id}-title`} className="text-xl font-semibold">{title}</h3>
+    {uploadEnabled && <>
     {!configured && <p role="status" className="text-amber-200">Uploads are unavailable. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in the server environment and restart.</p>}
     {(!kind || kind === "document") && <p className="text-sm leading-6 text-muted">If a saved PDF link returns 401 or 403, open Cloudinary Console → Settings → Security and enable “Allow delivery of PDF and ZIP files”, then check the link again.</p>}
     <p className="text-sm leading-6 text-muted">{kind === "video" ? "MP4 video up to 4 MiB. Use a short compressed clip and provide a text description." : kind === "image" ? "JPEG, PNG, or WebP up to 5 MiB." : kind === "document" ? "Optional PDF up to 10 MiB." : "JPEG, PNG, or WebP up to 5 MiB; PDF up to 10 MiB."} Files are intended for public use. Replacing a selection keeps the old asset until you explicitly delete it.</p>
@@ -97,10 +98,10 @@ export function MediaManager({ items, onChange, configured, disabled, onBusy, ki
       {file && preview && (file.type.startsWith("image/") ? <Image unoptimized src={preview} alt={alt || "Selected file preview"} width={240} height={160} className="max-h-48 rounded-lg object-contain" /> : file.type === "video/mp4" ? <video controls preload="metadata" src={preview} aria-label={alt || "Selected video preview"} className="max-h-48 w-full" /> : <a href={preview} download={file.name} className="text-accent">Preview PDF: {file.name} ({Math.ceil(file.size / 1024)} KiB)</a>)}
       <Button disabled={!file} onClick={upload}>{kind === "video" ? "Upload video" : kind === "image" ? "Upload image" : kind === "document" ? "Upload PDF" : "Upload file"}</Button>
     </fieldset>
+    </>}
     {busy && <div role="status"><progress value={progress} max={100} className="w-full" aria-label="File transfer progress" /><p className="mt-2 text-sm">{progress === 100 ? "Transfer complete. Processing and saving…" : "Operation in progress…"}</p></div>}
     {error && <p role="alert" className="text-sm text-red-300">{error}</p>}{message && <p role="status" className="text-sm text-accent">{message}</p>}
-    <Button variant="secondary" disabled={busy || disabled} onClick={async () => { if (active.current || disabled) return; start(); try { await refresh(); } catch { setError("Could not refresh media. Reload the page."); } finally { finish(); } }}>Refresh media list</Button>
-    <ul className="space-y-3">{items.filter((item) => !kind || item.kind === kind).map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4"><div className="min-w-0"><p className="break-all text-sm">{item.name}</p><p className="mt-1 text-xs text-muted">{item.kind} · {item.state}</p>{item.url && item.state === "ready" && <a className="text-sm text-accent" href={item.url} target="_blank" rel="noopener noreferrer">View file</a>}</div><Button variant="secondary" disabled={!configured || busy || disabled} onClick={() => remove(item.id)}>{item.state === "deleting" ? "Retry deletion" : "Delete"}</Button></li>)}</ul>
-    {!items.some((item) => !kind || item.kind === kind) && <p className="text-sm text-muted">No uploads yet.</p>}
+    {uploadEnabled && <Button variant="secondary" disabled={busy || disabled} onClick={async () => { if (active.current || disabled) return; start(); try { await refresh(); } catch { setError("Could not refresh media. Reload the page."); } finally { finish(); } }}>Refresh media list</Button>}
+    {showLibrary && <><ul className="space-y-3">{[...items.filter((item) => !kind || item.kind === kind)].sort((a, b) => (b.uploadedAt ?? "").localeCompare(a.uploadedAt ?? "")).map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4"><div className="min-w-0"><p className="break-all text-sm font-medium">{item.name}</p><p className="mt-1 text-xs capitalize text-muted">{item.kind} · {item.state}{item.uploadedAt ? ` · ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(item.uploadedAt))}` : ""}</p>{item.url && item.state === "ready" && <a className="text-sm text-accent" href={item.url} target="_blank" rel="noopener noreferrer">View file</a>}</div><Button variant="secondary" disabled={!configured || busy || disabled} onClick={() => remove(item.id)}>{item.state === "deleting" ? "Retry deletion" : "Delete"}</Button></li>)}</ul>{!items.some((item) => !kind || item.kind === kind) && <p className="text-sm text-muted">No uploads yet.</p>}</>}
   </section>;
 }

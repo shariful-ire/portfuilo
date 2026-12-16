@@ -15,7 +15,7 @@ export function confirmedUpload(value: unknown, expectedId: string, expectedKind
   if (!result.success || result.data.id !== expectedId || result.data.kind !== expectedKind) {
     throw new Error("The server returned incomplete upload metadata. Refresh the media list before retrying.");
   }
-  return result.data;
+  return { ...result.data, uploadedAt: new Date().toISOString() };
 }
 
 export function mergeUploadedMedia(items: MediaItem[], uploaded: MediaItem): MediaItem[] {
